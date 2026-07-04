@@ -1,0 +1,27 @@
+# Thư mục build (sẽ build lại trong Docker)
+target/
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Maven wrapper (Docker image đã có Maven)
+.mvn/
+mvnw
+mvnw.cmd
+
+# Docs
+README.md
+HELP.md
+
+# Docker files (tránh vòng lặp copy)
+Dockerfile
+.dockerignore
