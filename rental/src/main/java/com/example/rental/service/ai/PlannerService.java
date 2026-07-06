@@ -116,7 +116,7 @@ public class PlannerService {
             }
             messages.add(new AssistantMessage(llmReply == null ? "" : llmReply));
 
-            PlannerStep stepObj = tryParseStep(llmReply);
+            PlannerStep stepObj = tryParseStep(llmReply); // Check xem LLM có trả về JSON không
             if (stepObj != null) {
                 result.addTrace("step." + step + ".planned", stepObj);
                 Object toolResult;
@@ -140,6 +140,7 @@ public class PlannerService {
         return PlannerResult.answer("Toi da tra cuu nhung chua co ket qua cuoi. Vui long mo ta lai yeu cau.");
     }
 
+    //Xây dựng tin nhắn lịch sử
     private List<Message> buildMessages(List<ChatHistoryTurn> history, User user) {
         List<Message> messages = new ArrayList<>();
         String sys = PLANNER_SYSTEM_PROMPT;
@@ -159,6 +160,8 @@ public class PlannerService {
         return messages;
     }
 
+
+    // Check xem LLM có trả về JSON không
     private PlannerStep tryParseStep(String text) {
         if (text == null) return null;
         Matcher m = STEP_JSON.matcher(text);

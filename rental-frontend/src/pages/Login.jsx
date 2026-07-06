@@ -38,8 +38,15 @@ const Login = () => {
             setCountdown(60)
             toast.success(response.data.message)
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.log(error);
+
+            console.log(error.response);
+
+            toast.error(
+                error.response?.data?.message ||
+                error.response?.data ||
+                error.message
+            );
         }
         setLoading(false)
     }
@@ -77,8 +84,15 @@ const Login = () => {
             setCountdown(60)
             toast.success(response.data.message)
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            console.log(error);
+
+            console.log(error.response);
+
+            toast.error(
+                error.response?.data?.message ||
+                error.response?.data ||
+                error.message
+            );
         }
     }
 

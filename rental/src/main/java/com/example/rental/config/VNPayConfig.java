@@ -43,6 +43,7 @@ public class VNPayConfig {
     @Value("${vnpay.public-base-url}")
     private String publicBaseUrl;
 
+    // Tạo chuỗi mã hóa HmacSHA512 từ dữ liệu giao dịch và key bí mật 
     public String hmacSHA512(String key, String data) {
         try {
             if (key == null || data == null) {
@@ -64,6 +65,7 @@ public class VNPayConfig {
         }
     }
 
+    // Sắp xếp các tham số theo quy định của VNPAY để ghép thành chuỗi string trước khi mã hóa
     public String hashAllFields(Map<String, String> fields) {
         List<String> fieldNames = new ArrayList<>(fields.keySet());
         Collections.sort(fieldNames);
@@ -84,6 +86,7 @@ public class VNPayConfig {
         return hmacSHA512(hashSecret, sb.toString());
     }
 
+    // Lấy địa chỉ IP của client
     public String getIpAddress(HttpServletRequest request) {
         String ipAddress;
         try {
@@ -97,6 +100,7 @@ public class VNPayConfig {
         return ipAddress;
     }
 
+    // Tạo chuỗi số ngẫu nhiên cho mã giao dịch VNPAY 
     public String getRandomNumber(int len) {
         Random rnd = new Random();
         String chars = "0123456789";

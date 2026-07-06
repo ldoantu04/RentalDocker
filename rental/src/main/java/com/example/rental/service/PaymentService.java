@@ -242,11 +242,12 @@ public class PaymentService {
     }
 
     private String formatVnPayDate(int addMinutes) {
-        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
+        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         if (addMinutes != 0) {
             cld.add(Calendar.MINUTE, addMinutes);
         }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
+        formatter.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         return formatter.format(cld.getTime());
     }
 

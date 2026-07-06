@@ -8,24 +8,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Centralised, robust date parser used by the AI layer.
- *
- * <p>Accepts (in order of preference):
- * <ul>
- *   <li>ISO {@code yyyy-MM-dd} -- the canonical wire format. Spring/Jackson
- *       already uses this for {@code LocalDate} fields.</li>
- *   <li>ISO {@code yyyy-MM} (interpreted as the first day of that month).</li>
- *   <li>Vietnamese-friendly {@code dd/MM/yyyy} and {@code MM/yyyy}.</li>
- *   <li>Natural-language Vietnamese hints such as "thang 7 nam nay",
- *       "thang sau", "thang truoc", "nam nay", "quy nay", "hom nay".</li>
- * </ul>
- *
- * <p>Never hard-codes the year. All "this year" / "next month" / "this quarter"
- * are resolved against {@link LocalDate#now()} at call time, so the result
- * always matches the real current date regardless of when the model emits
- * a stale example.</p>
- */
+// Chuyển mọi cách người dùng nhập thành đối tượng LocalDate chuẩn 
 public final class DateTimeNormalizer {
 
     private static final DateTimeFormatter ISO_DATE = DateTimeFormatter.ISO_LOCAL_DATE;

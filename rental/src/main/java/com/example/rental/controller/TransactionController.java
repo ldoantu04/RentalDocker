@@ -85,8 +85,8 @@ public class TransactionController {
         byte[] data = transactionExcelService.exportTransactions(transactions);
 
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
-        headers.setContentDispositionFormData("attachment", "danh-sach-giao-dich.xlsx");
+        headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")); // Thông báo cho client biết đây là file excel
+        headers.setContentDispositionFormData("attachment", "danh-sach-giao-dich.xlsx"); // Tên file khi tải về
         return ResponseEntity.ok().headers(headers).body(data);
     }
 

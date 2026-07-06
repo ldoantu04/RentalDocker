@@ -61,6 +61,11 @@ public class PaymentController {
         }
     }
 
+
+    // Phương thức xử lý IPN của VNPAY (In-Process Notification) 
+    // Phương thức này sẽ được gọi bởi VNPAY khi có giao dịch thành công hay thất bại
+    // Server VNPAY sẽ gửi thông tin giao dịch đến phương thức này qua một POST request
+    // Phương thức này sẽ xử lý thông tin giao dịch và trả về kết quả cho VNPAY
     @PostMapping(value = "/api/payment/ipn", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, String>> paymentIpn(@RequestParam Map<String, String> params) {
         Map<String, String> response = new LinkedHashMap<>();
@@ -104,6 +109,7 @@ public class PaymentController {
         }
     }
 
+    // Phương thức xử lý điều hướng đến trang thanh toán của VNPAY
     private void processPaymentRedirect(String maHoaDon, HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             PaymentService.PaymentResult result = paymentService.createPayment(maHoaDon, request);
@@ -111,12 +117,12 @@ public class PaymentController {
                 writeErrorPage(response, result.getMessage(), maHoaDon, 400);
                 return;
             }
-            response.setStatus(302);
+            response.setStatus(302); // Chuyển hướng đến trang thanh toán của VNPAY
             response.setHeader("Location", result.getPaymentUrl());
             response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-            response.flushBuffer();
+            response.flushBuffer(); // Gửi yêu cầu ngay lập tức trình duyệt tự động mở vnpay
         } catch (Exception e) {
-            log.error("Loi khoi tao thanh toan: {}", e.getMessage(), e);
+            log.error("Loi khoi tao thanh toan: {}", e.getMessage(), e); 
             writeErrorPage(response, "Loi he thong: " + e.getMessage(), maHoaDon, 500);
         }
     }
@@ -146,6 +152,7 @@ public class PaymentController {
         response.getWriter().flush();
     }
 
+    // Tạo json trả về url thanh toán
     private Map<String, Object> buildUrlResponse(String paymentUrl, String maHoaDon) {
         Map<String, Object> body = new HashMap<>();
         body.put("code", "00");
@@ -155,6 +162,7 @@ public class PaymentController {
         return body;
     }
 
+    // Tạo json trả về khi thanh toán thành công
     private Map<String, Object> buildReturnResponse(Map<String, String> params, boolean success) {
         Map<String, Object> body = new HashMap<>();
         body.put("vnp_TxnRef", params.get("vnp_TxnRef"));

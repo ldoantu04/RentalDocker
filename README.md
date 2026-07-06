@@ -11,11 +11,14 @@ git clone https://github.com/<your-username>/Rental_Docker.git
 cd Rental_Docker
 ```
 
-Tạo file `.env` từ file mẫu và điền thông tin:
+⚠️ **BẮT BUỘC:** Tạo file `.env` từ file mẫu và điền thông tin thật trước khi chạy:
 
 ```bash
 cp .env.example .env
 ```
+
+> Mở file `.env` và thay các giá trị `your_...` bằng thông tin thực (mật khẩu MySQL, API key...).
+> **Nếu bỏ qua bước này, hệ thống sẽ không khởi động được!**
 
 Khởi động hệ thống:
 
@@ -24,6 +27,13 @@ docker compose up --build
 ```
 
 Lần đầu sẽ mất khoảng 3-5 phút.
+
+## ❓ Xử lý lỗi thường gặp
+
+| Lỗi | Nguyên nhân | Cách sửa |
+|------|------------|----------|
+| `MYSQL_ROOT_PASSWORD is not specified` | Chưa tạo file `.env` | Chạy `cp .env.example .env` rồi điền thông tin |
+| `dependency db failed to start` | DB chưa sẵn sàng hoặc thiếu `.env` | Kiểm tra `.env`, chạy `docker compose down -v` rồi `up --build` lại |
 
 ## Truy cập
 

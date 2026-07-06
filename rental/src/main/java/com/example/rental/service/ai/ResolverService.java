@@ -142,14 +142,8 @@ public class ResolverService {
         throw new AmbiguousMatchException(sb.toString());
     }
 
-    /**
-     * Resolve the contract that should be used for invoice creation, etc.
-     * Logic (per product rules):
-     *   1. Prefer the most recent contract that is currently {@link ContractStatus#DANG_HIEU_LUC}.
-     *   2. If none, but the room is still {@link RoomStatus#DANG_THUE}, accept the most
-     *      recent non-cancelled contract (expiry alone does not invalidate it).
-     *   3. Otherwise, throw.
-     */
+
+    // Tìm hợp đồng hiện tại
     public Contract resolveCurrentContract(Room room) {
         if (room == null) {
             throw new IllegalArgumentException("Thieu phong");
@@ -162,7 +156,7 @@ public class ResolverService {
                     "Phong " + room.getMaPhong() + " chua tung co hop dong nao");
         }
 
-        // Step 1: prefer the freshest ACTIVE contract
+        // Tìm hợp đồng có hiệu lực
         List<Contract> active = all.stream()
                 .filter(c -> c.getTrangThai() == ContractStatus.DANG_HIEU_LUC)
                 .sorted(Comparator.comparing(
@@ -172,7 +166,7 @@ public class ResolverService {
             return active.get(active.size() - 1);
         }
 
-        // Step 2: room still DANG_THUE -> fall back to the most recent non-cancelled contract
+        // Nếu phòng vẫn đang thuê thì lấy hợp đồng gần nhất
         if (room.getTrangThai() == RoomStatus.DANG_THUE) {
             List<Contract> candidates = all.stream()
                     .filter(c -> c.getTrangThai() != ContractStatus.DA_HUY)
@@ -187,10 +181,7 @@ public class ResolverService {
                 "Phong " + room.getMaPhong() + " khong co hop dong nao de su dung");
     }
 
-    /**
-     * Strict version that requires {@code DANG_HIEU_LUC}. Kept for read-only checks
-     * (e.g. when the caller explicitly wants the contract in force today).
-     */
+    // Tìm hợp đồng có hiệu lực
     public Contract resolveActiveContract(Room room) throws Exception {
         List<Contract> active = contractRepository.findByPhongTroIdAndTrangThai(
                 room.getId(), ContractStatus.DANG_HIEU_LUC);
@@ -217,9 +208,7 @@ public class ResolverService {
         throw new IllegalArgumentException("Khong tim thay hop dong ma '" + maHopDong + "'");
     }
 
-    /**
-     * Returns the full history of contracts attached to a room, newest first.
-     */
+    // Lấy danh sách tất cả các hợp đồng của phòng, mới nhất trước
     public List<Contract> resolveContractsOfRoom(Room room) {
         if (room == null) return List.of();
         return contractRepository.findByPhongTroIdAndTrangThaiNot(
@@ -229,10 +218,7 @@ public class ResolverService {
                 .toList();
     }
 
-    /**
-     * Returns the room currently occupied by a tenant (the most recent
-     * non-cancelled contract that still points to a room).
-     */
+    // Tìm phòng đang được thuê bởi một khách
     public Room resolveRoomByTenant(Tenant tenant) {
         if (tenant == null) return null;
         List<Contract> all = contractRepository.findAll().stream()
@@ -247,10 +233,7 @@ public class ResolverService {
         return all.get(all.size() - 1).getPhongTro();
     }
 
-    /**
-     * Tries to find an invoice by its code. Falls back to fuzzy match (contains)
-     * if an exact match is not found, so the LLM (or user) can pass abbreviated codes.
-     */
+    // Tìm hóa đơn theo mã (tìm kiếm tương đối)
     public Invoice resolveInvoiceByCodeFlexible(String maHoaDon) {
         if (maHoaDon == null || maHoaDon.isBlank()) return null;
         String needle = maHoaDon.trim();
@@ -269,6 +252,7 @@ public class ResolverService {
         return exact != null ? exact : fuzzy;
     }
 
+    // Tìm hóa đơn theo mã (tìm kiếm chính xác)
     public Invoice resolveInvoice(String maHoaDon) throws Exception {
         if (maHoaDon == null || maHoaDon.isBlank()) {
             throw new IllegalArgumentException("Thieu ma hoa don");
@@ -281,6 +265,7 @@ public class ResolverService {
         throw new IllegalArgumentException("Khong tim thay hoa don ma '" + maHoaDon + "'");
     }
 
+    // Tìm hóa đơn mới nhất của hợp đồng
     public Invoice findLatestInvoice(Contract contract) {
         Invoice latest = null;
         for (Invoice i : invoiceRepository.findAll()) {
@@ -294,6 +279,7 @@ public class ResolverService {
         return latest;
     }
 
+    // Suy luận trạng thái phòng cho hợp đồng mới
     public RoomStatus inferRoomStatusForNewContract(Room room) {
         if (room.getTrangThai() == RoomStatus.BAO_TRI) {
             throw new IllegalArgumentException(
@@ -302,6 +288,7 @@ public class ResolverService {
         return room.getTrangThai();
     }
 
+    // Chuẩn hóa chuỗi (loại bỏ dấu tiếng Việt, viết thường)
     public static String normalize(String s) {
         if (s == null) return "";
         String n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)

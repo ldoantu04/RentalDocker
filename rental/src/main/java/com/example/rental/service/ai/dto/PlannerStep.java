@@ -9,6 +9,6 @@ import lombok.Data;
 public class PlannerStep {
     private String intent;
     private String businessTool;
-    private JsonNode args;
-    private String thought;
+    private JsonNode args; // Tham số cho tool
+    private String thought; //suy nghĩ để tìm ra tham số cho tool
 }

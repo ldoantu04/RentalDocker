@@ -18,6 +18,8 @@ import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.util.List;
 
+// OncePerRequestFilter -> chỉ chạy 1 lần mỗi request
+// JwtTokenValidator -> kiểm tra token có hợp lệ hay không 
 public class JwtTokenValidator extends OncePerRequestFilter {
 
     @Override

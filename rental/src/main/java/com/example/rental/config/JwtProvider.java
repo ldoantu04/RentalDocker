@@ -23,7 +23,7 @@ public class JwtProvider {
 
         return Jwts.builder()
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(new Date().getTime() + 86400000))
+                .setExpiration(new Date(new Date().getTime() + 86400000)) //86400000 ms = 24h
                 .claim("email", auth.getName())
                 .claim("authorities", roles)
                 .claim("userId", userId)
@@ -69,6 +69,7 @@ public class JwtProvider {
         return result;
     }
 
+    // Lấy danh sách quyền từ Authentication -> String để lưu vào JWT
     private String populateAuthorities(Collection<? extends GrantedAuthority> authorities) {
         Set<String> auths = new HashSet<>();
         for (GrantedAuthority authority : authorities) {
